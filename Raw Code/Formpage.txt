@@ -1,0 +1,102 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Footer from './Footer'; 
+import Header from './Header'; 
+
+let bookings = [];
+
+function FormPage() {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    pickupDate: '',
+    returnDate: '',
+    carType: 'Sedan',
+  });
+
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+
+    if (new Date(formData.pickupDate) > new Date(formData.returnDate)) {
+      alert('Pickup date cannot be after return date.');
+      return;
+    }
+
+    bookings.push(formData);
+    alert('Booking submitted successfully!');
+    setFormData({
+      fullName: '',
+      email: '',
+      pickupDate: '',
+      returnDate: '',
+      carType: 'Sedan',
+    });
+  };
+
+  const handleViewBookings = () => {
+    navigate('/bookings');
+  };
+
+  return (
+    <div>
+      <Header />
+
+      <div>
+        <form onSubmit={handleSubmit}>
+          <h2>Car Rental Form</h2>
+
+          {['fullName', 'email', 'pickupDate', 'returnDate'].map((field, idx) => (
+            <div key={idx}>
+              <label>{field.replace(/([A-Z])/g, ' $1')}</label>
+              <input
+                type={field.includes('Date') ? 'date' : 'text'}
+                name={field}
+                value={formData[field]}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          ))}
+
+          <div>
+            <label>Car Type</label>
+            <select
+              name="carType"
+              value={formData.carType}
+              onChange={handleChange}
+              required
+            >
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Hatchback">Hatchback</option>
+              <option value="Convertible">Convertible</option>
+            </select>
+          </div>
+
+          <button type="submit">Book Now</button>
+          <button type="button" onClick={handleViewBookings}>
+            View My Bookings
+          </button>
+        </form>
+      </div>
+
+      <Footer />
+    </div>
+  );
+}
+
+export { bookings };
+export default FormPage;
